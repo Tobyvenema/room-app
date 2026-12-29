@@ -1,5 +1,5 @@
-/* the garden painting, kept once and used by the header and the bottom (22 Oct) */
-  :root { --art: url("art/art-1.webp"); }
+/* the garden paintings, made in Gemini from the Communication banner (30 Dec): a tall one and a wide one, each kept once */
+  :root { --art: url("art/art-2-wide.webp"); --tall: url("art/art-2-tall.webp"); }
   /* light only: dark mode was taken out (20 Oct), so the phone's dark setting doesn't change the app */
   :root { color-scheme: light; --g: #155129; --gt: #155129; --mut: #5c5348; --warm: #ece8e0; --top: #dbd4c6; --tile: #cbc2b1; --ink: #1f2421;
     --card: #fff; --edge: #c9c2b4; --edge2: #ddd6c9; --line: #f0ece4; --av: #e8f0e2; --on: #eef5e9; --warnbg: #fdf0db; --warn: #9a4a12; --track: #d6cfc2; }
@@ -14,17 +14,18 @@
   .bar h1 i.li svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .bar .sub { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; margin-top: 4px; font-size: .8rem; color: var(--mut); }
   .bar .back { background: none; border: 0; color: var(--g); font-weight: 700; padding: 0 0 4px; font-size: .85rem; cursor: pointer; }
-  .bar .strip { position: relative; overflow: hidden; height: 30px; background: #1f5a33 var(--art) center 35% / cover no-repeat; }
-  .bar .strip::before { content: ""; position: absolute; inset: 0; background: rgba(21,81,41,.55); }
+  .bar .strip { position: relative; overflow: hidden; height: 30px; background: #1f5a33 var(--art) 0 12% / 230% no-repeat; }
+  .bar .strip::before { content: ""; position: absolute; inset: 0; background: rgba(21,81,41,.12); }
   .bar .strip svg { position: absolute; top: -3px; left: 0; width: 100%; filter: drop-shadow(0 3px 4px rgba(0,0,0,.22)); }
   /* the screen's own bottom buttons sit on the painting too (the panels that slide up keep their plain buttons) */
-  #app > .foot { background: #1f5a33 var(--art) center 80% / cover no-repeat; border-top: 0; }
-  #app > .foot::before { content: ""; position: absolute; inset: 0; background: rgba(21,81,41,.62); } #app > .foot > * { position: relative; }
+  #app > .foot { background: #1f5a33 var(--art) center 80% / 230% no-repeat; border-top: 0; }
+  #app > .foot::before { content: ""; position: absolute; inset: 0; background: rgba(21,81,41,.3); } #app > .foot > * { position: relative; }
   #app > .foot .btn { background: var(--warm); border-color: transparent; } #app > .foot .btn.dark { background: var(--g); color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.5); }
   #app > .foot .btn:disabled { opacity: .6; }
   /* the saved screen: the painting fills it, with the tick card on top */
-  .savedart { flex: 1; position: relative; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: calc(30px + env(safe-area-inset-top)) 16px 24px; background: #1f5a33 var(--art) center / cover no-repeat; }
-  .savedart::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(21,81,41,.35), rgba(21,81,41,.6)); } .savedart > * { position: relative; }
+  .savedart { flex: 1; position: relative; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: calc(30px + env(safe-area-inset-top)) 16px 24px; background: #1f5a33 var(--tall) center bottom / auto 113% no-repeat; }
+  @media (min-aspect-ratio: 3/5) { .savedart { background-size: cover; } }   /* (113% hides the plain strip at the painting's top; a wide screen just fills) */
+  .savedart::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(21,81,41,0), rgba(21,81,41,.12)); } .savedart > * { position: relative; }
   .savedart .card { background: var(--warm); color: var(--ink); border-radius: 18px; padding: 18px 14px; box-shadow: 0 8px 20px rgba(0,0,0,.25); display: flex; flex-direction: column; gap: 10px; }
   .bar select { background: transparent; color: #fff; border: 0; font-weight: 800; font-size: .9rem; padding: 0; }
   .bar select option { color: var(--ink); }
@@ -112,8 +113,8 @@
      dips into the painting in soft rolling curves with a shadow underneath, like paper laid over the garden. */
   .hero { color: #fff; text-align: center; }
   .captop { background: var(--warm); padding: calc(16px + env(safe-area-inset-top)) 0 8px; position: relative; z-index: 2; }
-  .capart { position: relative; overflow: hidden; padding-top: 36px; background: #1f5a33 var(--art) center / cover no-repeat; }
-  .capart::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(21,81,41,.5), rgba(21,81,41,.78)); }
+  .capart { position: relative; overflow: hidden; padding-top: 46px; background: #1f5a33 var(--tall) 50% 97% / 112% no-repeat; }   /* (the garden along the painting's bottom, big enough not to look squished) */
+  .capart::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(14,58,29,.45), rgba(14,58,29,.08) 78%); }
   .capart > * { position: relative; }
   .capart > .hills { position: absolute; top: -3px; left: 0; width: 100%; height: 26px; z-index: 1; filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); }
   .brand { display: flex; align-items: center; justify-content: center; gap: 10px; font: 700 2.5rem/1 "Amatic SC", "Segoe Print", cursive; letter-spacing: .06em; color: var(--g); }
@@ -121,8 +122,8 @@
   .hero .sub { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; padding: 0 16px; margin-bottom: 12px; font-size: .8rem; color: #dfeadb; }
   .hero .sub > :only-child { margin: 0 auto; }   /* (Children's voice has no term picker: the waiting note sits in the middle) */
   .hero select { background: transparent; color: #fff; border: 0; font-weight: 800; font-size: .9rem; padding: 0; } .hero select option { color: var(--ink); }
-  .modes { display: flex; gap: 6px; padding: 0 12px; }
-  .modes button { flex: 1; border: 0; padding: 10px 4px 9px; border-radius: 12px 12px 0 0; font-weight: 800; font-size: .84rem; background: rgba(255,255,255,.16); color: #fff; cursor: pointer; }
+  .modes { display: flex; gap: 6px; margin-top: 18px; padding: 0 12px; }
+  .modes button { flex: 1; border: 0; padding: 10px 4px 9px; border-radius: 12px 12px 0 0; font-weight: 800; font-size: .84rem; background: rgba(10,44,22,.72); color: #fff; cursor: pointer; }
   .modes button.on { background: var(--warm); color: var(--g); }
   .vbig { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: var(--card); border: 0; border-left: 6px solid var(--vc); border-radius: 14px; padding: 12px; font-weight: 800; color: var(--ink); cursor: pointer; }
   .vbig i { font-style: normal; font-size: 1.25rem; width: 42px; height: 42px; border-radius: 50%; background: var(--vc); color: #fff; display: grid; place-items: center; flex: none; }
@@ -217,7 +218,7 @@
   /* the painting at the bottom (22 Oct): from under the buttons to the bottom of the screen. Its top is a straight edge (13 Nov,
      was a rolling one), with a cream gap as deep as the wave's deepest dip and a soft shadow just inside */
   .artbottom { position: relative; overflow: hidden; flex: 1; min-height: 220px; display: flex; flex-direction: column; gap: 8px; margin-top: 20px; padding: 16px 14px calc(18px + env(safe-area-inset-bottom)); background: #1f5a33 var(--art) center / cover no-repeat; }
-  .artbottom::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(21,81,41,.5), rgba(21,81,41,.78)); }
+  .artbottom::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(14,58,29,.35), rgba(14,58,29,.1)); }
   .artbottom::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9px; background: linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,0)); pointer-events: none; }
   .artbottom > * { position: relative; }
   .artbottom > .pill { align-self: flex-start; font-size: .8rem; padding: 5px 12px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
@@ -403,6 +404,10 @@
 .failed { flex: 1 0 100%; display: flex; gap: 10px; align-items: center; background: #fdf0db; color: #5a3a00; border-radius: 12px; padding: 8px 8px 8px 12px; font-size: .84rem; font-weight: 600; } .failed span { flex: 1; } .failed .btn { flex: none; }
 .foot:has(> .failed) { flex-wrap: wrap; }
 .tryb { border: 0; font: inherit; font-weight: 800; font-size: .78rem; padding: 7px 14px; cursor: pointer; }
-.swap { align-self: center; margin-top: auto; background: none; border: 0; color: #fff; font-size: .8rem; font-weight: 600; text-decoration: underline; padding: 10px; cursor: pointer; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.swap { align-self: center; margin-top: auto; background: rgba(10,44,22,.72); border: 0; border-radius: 99px; color: #fff; font-size: .8rem; font-weight: 600; text-decoration: underline; padding: 10px 16px; cursor: pointer; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
 .bhol.shut { background: #e1e8ee; color: #33475a; border-color: #c3d0da; } .bhol.shut small { color: #4d6274; }
 .lt.n3s .lr { grid-template-columns: minmax(0, 1fr) repeat(3, 44px); } .lt.n2s .lr { grid-template-columns: minmax(0, 1fr) repeat(2, 44px); } .lt.n1s .lr { grid-template-columns: minmax(0, 1fr) 44px; }
+/* newer iPhones blur the top of a home screen app unless a solid strip there tells them its colour (30 Dec). This one can't be seen
+   or tapped: it only gives the colour behind the clock. Green on the painted screens, cream on the rest */
+.topstrip { position: fixed; top: 0; left: 0; right: 0; height: 12px; z-index: 2147483647; pointer-events: none; background-color: #ece8e0; -webkit-background-clip: text; background-clip: text; }
+body:has(.savedart) .topstrip { background-color: #1d4c2d; } body:has(.sheet-bg.full, .sheet-bg.top) .topstrip { background-color: #fff; }

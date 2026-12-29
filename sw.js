@@ -1,6 +1,6 @@
 // lets the app open with no signal. It keeps only the app's own files (the ones on GitHub), never anything about a room.
 // It always asks for the newest file first, so an update shows the next time the app opens.
-const KEEP = "app-1", FILES = ["./", "app.css", "app.js", "config.js", "manifest.webmanifest", "art/art-1.webp", "icons/icon-180.png", "icons/icon-192.png", ...["maple", "gum", "oak", "willow", "blossom", "elm"].map(l => "leaves/" + l + ".webp")];
+const KEEP = "app-2", FILES = ["./", "app.css", "app.js", "config.js", "manifest.webmanifest", "art/art-2-wide.webp", "art/art-2-tall.webp", "icons/icon-180.png", "icons/icon-192.png", ...["maple", "gum", "oak", "willow", "blossom", "elm"].map(l => "leaves/" + l + ".webp")];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(KEEP).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== KEEP).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
