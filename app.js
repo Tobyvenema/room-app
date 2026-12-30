@@ -188,7 +188,7 @@ const VC = { vmoment: { kind: "moment", name: "Incidental moment", icon: "✦", 
 const MAIN = ["pick", "steps", "group", "general", "vmoment", "vdisc", "vphoto", "know"];
 const OWN = { pentry: d => "📖 " + (d.p ? d.p.title : "Project") + " · " + PK[d.f.kind][1], pnew: d => "📖 New project" + (d.f.title.trim() ? " · " + d.f.title.trim() : ""),
   bwrite: d => d.f.reply ? "↩ Reply to " + (d.f.reply.by || "a message") : "📋 Message for " + (BDAYS.find(b => b[0] === d.f.day) || ["", "the board"])[1], ideanew: d => "💡 Idea" + (d.f.title.trim() ? " · " + d.f.title.trim() : ""),
-  rwrite: d => "✎ Reflection · week of " + wkShort(d.f.week), spnew: () => "🏐 Sport note" };
+  rwrite: d => "✎ Reflection · week of " + wkShort(d.f.week), spnew: () => "🏐 Sport note", fixnew: d => "🔧 Something to fix" + (d.f.text.trim() ? " · " + d.f.text.trim().slice(0, 40) : "") };
 const slotOf = name => MAIN.includes(name) ? "main" : OWN[name] ? name : "";
 const drafts = () => store.get("drafts", {}) || {};
 // is there anything in this form worth keeping?
@@ -294,7 +294,7 @@ function draw() {
   if (!S) { if (!ME && !PREVIEW) gate(); return; }                    // (signed out, or the room isn't here yet)
   app.replaceChildren();
   if (view.name === "home" || view.name === "board") questNow = null;   // (18 Nov: a quest started from @Messages shows on its forms until home again)
-  ({ home, pick, steps, group, general, saved, left, vmoment, vdisc, vphoto, pentry, pnew, know, bwrite, board, kid, sport, spnew, cklist, ckopen, ideanew, refl, rwrite })[view.name]();
+  ({ home, pick, steps, group, general, saved, left, vmoment, vdisc, vphoto, pentry, pnew, know, bwrite, board, kid, sport, spnew, cklist, ckopen, ideanew, refl, rwrite, fix, fixnew, sun })[view.name]();
   if (questNow && view.name !== "saved") { const b = app.querySelector(".body"); if (b) b.prepend(questBanner()); }
   if (view.f && view.f.failed) { const foot = app.querySelector(":scope > .foot"), again = RETRY[view.name]; if (foot && again) foot.prepend(el("div", { class: "failed", role: "alert" }, el("span", { text: view.f.failed }), el("button", { class: "btn dark", text: "Try again", onclick: () => { view.f.failed = ""; again(view.f); } }))); }
   keepDraft();
@@ -1636,19 +1636,21 @@ async function sendExtras() {
     if (S && S.extras) S.extras.waiting = (S.extras.waiting || []).concat(sent); return true; }
   catch (e) { return false; } finally { xsending = false; }
 }
-async function xRefresh() { try { const e = await call("getExtras"); if (S) { S.extras = e; if (["cklist", "ckopen", "refl", "sport"].includes(view.name)) draw(); } } catch (e) {} }
+async function xRefresh() { try { const e = await call("getExtras"); if (S) { S.extras = e; if (["cklist", "ckopen", "refl", "sport", "fix", "sun"].includes(view.name)) draw(); } } catch (e) {} }
 const xopen = (name, more) => { view = Object.assign({ name, src: name === "cklist" || name === "ckopen" ? "ck" : name.startsWith("idea") ? "idea" : name.startsWith("sp") ? "sport" : "refl" }, more || {}); draw(); xRefresh(); };
 // the Toolkit (13 Nov): a bar fixed along the bottom of the home screen (layout idea 5), with a red number on the board for new messages
 const newIdea = () => startNew(() => xopen("ideanew", { f: { title: "", notes: "", src: "", tags: [], pics: [] } }), "ideanew");
 function moreRow() {
-  if (!["board", "ck", "idea", "refl", "sport"].some(on)) return null;
+  const isNew = k => on(k) && !!X().sun, shown = ["board", "ck", "idea", "refl", "sport"].filter(on).length + ["fix", "sun"].filter(isNew).length;   // (the 2 from 30 Dec wait for the script's own update)
+  document.body.classList.toggle("tworows", shown > 5); if (!shown) return null;
   const b = (key, label, go, n, at) => { const i = lineIcon(key); i.style.setProperty("--vc", KINDCOL[key]);
     return el("button", { class: "mr", style: "--vc:" + KINDCOL[key], onclick: go, "aria-label": label + (n ? ", " + n + " new" : "") + (at ? ", " + at + " @Messages for you" : "") }, i, el("span", { text: label }),
       n ? el("b", { class: "n", text: n > 9 ? "9+" : String(n) }) : null, at ? el("b", { class: "n at", text: at > 9 ? "9+" : String(at) }) : null); };
   const me = store.get("educator", ""), n = newBoardMsgs(), atN = atCount(me), r = myReflTurns(); bshown = n + "|" + atN;
-  return el("nav", { class: "morerow tabbar", "aria-label": "Toolkit" },
+  return el("nav", { class: "morerow tabbar" + (shown > 5 ? " two" : ""), style: shown > 5 ? "--n:" + Math.ceil(shown / 2) : null, "aria-label": "Toolkit" },
     on("board") && b("board", "Board", () => { view = { name: "board" }; draw(); boardRefresh(); }, n, atN), on("ck") && b("ck", "Checklists", () => xopen("cklist")),
-    on("idea") && b("idea", "New idea", () => newIdea()), on("refl") && b("refl", "Reflections", () => xopen("refl"), r), on("sport") && sportBtn());
+    on("idea") && b("idea", "New idea", () => newIdea()), on("refl") && b("refl", "Reflections", () => xopen("refl"), r), on("sport") && sportBtn(),
+    isNew("fix") && b("fix", "Fix it", () => newFix()), isNew("sun") && b("sun", "Sunscreen", () => xopen("sun", { src: "sun" })));
 }
 // the Sport groups button: the same size as the others, in the middle of the third row; "Today" under it on sport day
 function sportBtn() {
@@ -1884,6 +1886,76 @@ function rwrite() {
       if (!f.text.trim()) { say("Write the reflection first."); return; } if (!f.name) { say("Choose your name."); return; }
       dropDraft("rwrite"); xAdd("wr", { _id: vuid("wr"), fill: f.fill || "", name: f.name, week: f.week, text: f.text.trim(), wrote: now() }); view = { name: "refl", src: "refl" }; draw(); say("Saved. It's on its way to the portal's Weekly reflections."); } })));
   if (!f.text) ta.focus();
+}
+
+/* ---------- Fix it (30 Dec, mock-up "Fix it and Sunscreen", layout A) ----------
+   A maintenance report, with a photo if there is one. It goes to the Portal inbox like everything else, with the photo inside, so it can
+   be written with no signal. A room computer then puts it on the centre's list and takes the file away: that's when it says ✓ here.
+   The last 10 sent from this phone are kept on it (fixlog). The phone never sees the rest of the centre's list. */
+ICONS.fix = ICONS.fixnew = '<path d="M14.6 6.4a4.2 4.2 0 0 1 5.2-1l-2.7 2.7.4 2 2 .4 1.6-1.6a4.2 4.2 0 0 1-5.7 4.4L8.3 20.4a2.05 2.05 0 0 1-2.9-2.9l7.1-7.1a4.2 4.2 0 0 1 2.1-4z"/>'; KINDCOL.fix = KINDCOL.fixnew = "#5a6472";
+ICONS.sun = '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>'; KINDCOL.sun = "#b9770e";
+const RISKS = [["Low", "#3d7a3a", "#e6efe0"], ["Medium", "#96560c", "#fdf0db"], ["High", "#b4401c", "#fbe1dc"]];
+const newFix = () => startNew(() => { view = { name: "fixnew", src: "fix", f: { text: "", place: S.room.name, risk: "Low", who: store.get("educator", ""), pics: [] } }; draw(); }, "fixnew");
+// a photo made small enough to travel inside the report (the portal takes up to 200 KB), or a tiny one for the list on this phone
+async function smaller(data, tries, most) {
+  const i = new Image(); i.src = data; await i.decode(); let u = "";
+  for (const [max, q] of tries) { const k = Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); u = c.toDataURL("image/jpeg", q); if (u.length < most) return u; }
+  throw new Error("too big");
+}
+function fixnew() {
+  const f = view.f, log = store.get("fixlog", []), pic = f.pics[0], pick = () => input.click();
+  const input = el("input", { type: "file", accept: "image/*", style: "display:none", onchange: async () => { const file = input.files[0]; if (!file) return;
+    try { f.pics = [{ name: "fix-" + vuid("") + ".jpg", data: await smaller(await shrink(file), [[1300, .7], [1100, .65], [900, .6], [700, .55], [500, .5]], 170000) }]; } catch (e) { say("That photo couldn't be opened."); } draw(); } });
+  const seg = el("div", { class: "seg3", role: "group", "aria-label": "How risky is it?" }, ...RISKS.map(([t, c, b]) => el("button", { type: "button", class: f.risk === t ? "on" : "", style: "--c:" + c + ";--b:" + b, "aria-pressed": String(f.risk === t), text: t, onclick: () => { f.risk = t; draw(); } })));
+  const staff = S.settings.staff.length ? el("div", { class: "tiles" }, ...S.settings.staff.map(n => el("button", { type: "button", class: "t nb" + (f.who === n ? " on" : ""), text: n, onclick: () => { f.who = n; store.set("educator", n); draw(); } }))) : vtext(f, "who", "Your name");
+  app.append(bar("Something to fix", () => away(goHome), [el("span", { text: "Goes on the centre's maintenance list" })]), el("div", { class: "body vform", style: "--vc:" + KINDCOL.fix }, input,
+    pic ? el("div", { class: "fixpic" }, el("img", { src: pic.data, alt: "The photo you took" }), el("span", {}, el("button", { type: "button", text: "Change", onclick: pick }), el("button", { type: "button", text: "✕", "aria-label": "Remove this photo", onclick: () => { f.pics = []; draw(); } })))
+      : el("button", { type: "button", class: "addpic", style: "--vc:" + KINDCOL.fix, text: "📷 Add a photo (optional)", onclick: pick }),
+    vfield("What needs fixing?", vtext(f, "text", "eg: The side gate won't close", 2)), vfield("Where is it?", vtext(f, "place", "eg: Senior yard")),
+    el("div", { class: "fld" }, el("span", { text: "How risky is it?" }), seg), el("div", { class: "fld" }, el("span", { text: "Who's reporting it?" }), staff),
+    log.length ? el("button", { type: "button", class: "link", text: "See what's been sent from this phone (" + log.length + ")", onclick: () => away(() => xopen("fix", { src: "fix" })) }) : null),
+    el("div", { class: "foot" }, el("button", { class: "btn", text: "Cancel", onclick: () => drop(goHome) }), el("button", { class: "btn dark", text: f.saving ? "Sending…" : "Send report", disabled: !!f.saving, onclick: () => sendFix(f) })));
+}
+async function sendFix(f) {
+  if (saving) return; const what = f.text.trim().replace(/\s+/g, " ");
+  if (!what) { say("Write what needs fixing."); return; } if (!(f.who || "").trim()) { say("Choose who's reporting it."); return; }
+  saving = true;                                          // (one tap, one report)
+  try {
+    const id = vuid("ixf"), pic = f.pics[0], at = new Date(), it = { _id: id, date: now(), who: f.who.trim(), what: what.slice(0, 400), place: f.place.trim() || S.room.name, risk: f.risk, at: at.toISOString() };
+    let thumb = ""; if (pic) try { thumb = await smaller(pic.data, [[150, .6]], 40000); } catch (e) {}
+    store.set("fixlog", [Object.assign({}, it, { thumb, time: clock(at) }), ...store.get("fixlog", [])].slice(0, 10));
+    dropDraft("fixnew"); xAdd("fix", Object.assign({}, it, { pic: pic ? pic.data.split(",")[1] : "" }));
+  } finally { saving = false; }
+  view = { name: "fix", src: "fix" }; draw(); say("Report saved. It's on its way.");
+}
+function fix() {
+  const wait = new Set(xAll().filter(w => w.kind === "fix").map(w => w.item._id)), here = new Set(xq().map(w => w.item._id)), log = store.get("fixlog", []);
+  app.append(bar("Something to fix", homeBtn(), [el("span", { text: "Sent from this phone" })]), el("div", { class: "body" },
+    log.length ? el("div", { class: "rowsl" }, ...log.map(x => el("div", { class: "rowc" }, x.thumb ? el("img", { class: "th", src: x.thumb, alt: "" }) : null, el("div", {}, el("b", { text: x.what }), el("small", { text: [x.place, x.risk, x.who + ", " + (x.date === now() ? "today " + x.time : wkShort(x.date))].join(" · ") }),
+      el("span", { class: "st " + (wait.has(x._id) ? "go" : "ok"), text: here.has(x._id) ? "📱 Still on this phone" : wait.has(x._id) ? "Waiting for the room's computer" : "✓ On the maintenance list" }))))) : el("p", { class: "empty", text: "Nothing sent from this phone yet." }),
+    el("div", { class: "tip", text: "A room computer adds each one to the list when the portal's open. The whole list, and what's been fixed, is on the portal's Requests tab. If something's dangerous right now, tell management straight away." })),
+    el("div", { class: "foot" }, el("button", { class: "btn", text: "‹ Home", onclick: homeBtn() }), el("button", { class: "btn dark", text: "+ Report", onclick: () => newFix() })));
+}
+
+/* ---------- Sunscreen (30 Dec) ----------
+   Who brings their own, with today's children first. A tap changes the label (own, running low, family told) here and on the portal's
+   chart. suntaps keeps this phone's own taps for 3 minutes, so a label doesn't flick back while Google Drive catches up. */
+const SUNST = { "": ["Own sunscreen", "ok", "low"], low: ["Running low", "low", "told"], told: ["Family told ✓", "told", ""] };
+function sunList() {
+  const G = X().sun || { items: [] }, L = G.items.map(i => Object.assign({}, i)), late = new Date(Date.now() - 18e4).toISOString();
+  store.get("suntaps", []).filter(t => t.at > late).concat(xAll().filter(w => w.kind === "sun").map(w => w.item)).sort((a, b) => String(a.at).localeCompare(String(b.at))).forEach(t => { const i = L.find(o => o.id === t.kid); if (i) i.status = SUNST[t.status] ? t.status : ""; });
+  return L.sort((a, b) => a.name.localeCompare(b.name));
+}
+function sun() {
+  const L = sunList(), d = now(), wd = DAYNAME[dayOf(d)], here = wd ? L.filter(i => onDay(i.name, d)) : L, out = L.filter(i => !here.includes(i));
+  const row = (i, away) => { const [word, c, next] = SUNST[i.status] || SUNST[""]; return el("div", { class: "rowc" + (away ? " away" : "") }, el("span", { class: "av2", text: i.name.charAt(0) }), el("div", {}, el("b", { text: i.name }), i.note ? el("small", { text: i.note }) : null),
+    el("button", { type: "button", class: "sunst " + c, "aria-label": i.name + "'s sunscreen: " + word.replace(" ✓", "") + ". Tap to change", text: word, onclick: () => { const t = { _id: vuid("ixs"), kid: i.id, year: (X().sun || {}).year, status: next, at: new Date().toISOString() };
+      store.set("suntaps", store.get("suntaps", []).slice(-20).concat(t)); xAdd("sun", t); draw(); } })); };
+  app.append(bar("Sunscreen", homeBtn(), [el("span", { text: new Date().toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "short" }) + " · " + ((X().sun || {}).year || "") })]), el("div", { class: "body" },
+    L.length ? [el("div", { class: "sec", text: "Bring their own" + (wd ? " · " + here.length + " in today" : "") }), here.length ? el("div", { class: "rowsl" }, ...here.map(i => row(i))) : null,
+      out.length ? el("div", { class: "sec", text: "Not in today" }) : null, out.length ? el("div", { class: "rowsl" }, ...out.map(i => row(i, true))) : null] : el("p", { class: "empty", text: "Nobody's on this year's chart yet. Children are added on the portal's Sunscreen tab." }),
+    el("div", { class: "sunnote", text: "☀️ Everyone else uses the centre's sunscreen." }), L.length ? el("div", { class: "tip", text: "Tap a child's label when theirs is running low, and again once you've told the family." }) : null),
+    el("div", { class: "foot" }, el("button", { class: "btn", text: "‹ Home", onclick: homeBtn() })));
 }
 /* ---------- start ---------- */
 // "Saved on this phone today", rebuilt from what Google has each time the app opens (iOS can clear the phone's own memory),
